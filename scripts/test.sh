@@ -20,7 +20,7 @@ run_test() {
 
     if [ "$DEBUG" = "1" ]; then
         echo "🧪 Testing ${container_name}..."
-        if eval $docker_args; then
+        if eval "$docker_args"; then
             echo "✅ PASS"
         else
             echo "❌ FAIL"
@@ -28,7 +28,7 @@ run_test() {
         fi
     else
         echo -n "🧪 Testing ${container_name}... "
-        if eval $docker_args > /dev/null 2>&1; then
+        if eval "$docker_args" > /dev/null 2>&1; then
             echo "✅ PASS"
         else
             echo "❌ FAIL"
