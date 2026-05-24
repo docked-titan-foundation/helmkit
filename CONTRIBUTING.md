@@ -50,7 +50,7 @@ Contributions are welcome! Please read this guide to get started.
    ```
 5. Commit your changes (`git commit -m 'Add my feature'`)
 6. Push to your fork (`git push origin feature/my-feature`)
-7. Open a Pull Request
+7. Open a Pull Request targeting the **`beta`** branch
 
 ## Beta Testing
 
