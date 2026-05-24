@@ -240,8 +240,11 @@ This roadmap tracks the progress of the Helmkit Docker Image.
 - [ ] Kubernetes Version Compatibility Matrix
 - [ ] No Negative Test Cases
 - [ ] Layer Optimization and Cache Efficiency
-- [ ] Rebuild workflow
 - [ ] More Integration testing scenarios
+- [ ] Review SBOM strategy and beta branches
+- [ ] Review consign strategyc and beta branches
+- [ ] Migrate unit testing to more stablished tools with coverage
+- [ ] Script to protect changes to increase version by mistake because a user using the wrong message. 
 
 ## 📜 License
 
