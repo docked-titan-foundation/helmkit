@@ -164,7 +164,7 @@ WORKDIR /workspace
 USER helmkit
 
 # Healthcheck (validates tools are functional)
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=30s --start-period=10s --retries=3 \
     CMD helm version --short && helmfile --version && kubectl version --client
 
 ENTRYPOINT ["/bin/bash", "-c"]
