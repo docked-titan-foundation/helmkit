@@ -23,12 +23,16 @@ if [ ! -f "$README" ]; then
     exit 1
 fi
 
-HELM_VERSION=$(grep -m1 'ARG HELM_VERSION=' "$DOCKERFILE" | sed 's/.*=\([^ ]*\).*/\1/') || true
-HELMFILE_VERSION=$(grep -m1 'ARG HELMFILE_VERSION=' "$DOCKERFILE" | sed 's/.*=\([^ ]*\).*/\1/') || true
-KUBECTL_VERSION=$(grep -m1 'ARG KUBECTL_VERSION=' "$DOCKERFILE" | sed 's/.*=\([^ ]*\).*/\1/') || true
-HELM_DIFF_VERSION=$(grep -m1 'ARG HELM_DIFF_VERSION=' "$DOCKERFILE" | sed 's/.*=\([^ ]*\).*/\1/') || true
-SOPS_VERSION=$(grep -m1 'ARG SOPS_VERSION=' "$DOCKERFILE" | sed 's/.*=\([^ ]*\).*/\1/') || true
-HELM_SECRETS_VERSION=$(grep -m1 'ARG HELM_SECRETS_VERSION=' "$DOCKERFILE" | sed 's/.*=\([^ ]*\).*/\1/') || true
+HELM_VERSION=$(grep -m1 'ARG HELM_VERSION=' "$DOCKERFILE" | sed 's/.*=\([^ ]*\).*/\1/')
+HELMFILE_VERSION=$(grep -m1 'ARG HELMFILE_VERSION=' "$DOCKERFILE" | sed 's/.*=\([^ ]*\).*/\1/')
+KUBECTL_VERSION=$(grep -m1 'ARG KUBECTL_VERSION=' "$DOCKERFILE" | sed 's/.*=\([^ ]*\).*/\1/')
+HELM_DIFF_VERSION=$(grep -m1 'ARG HELM_DIFF_VERSION=' "$DOCKERFILE" | sed 's/.*=\([^ ]*\).*/\1/')
+SOPS_VERSION=$(grep -m1 'ARG SOPS_VERSION=' "$DOCKERFILE" | sed 's/.*=\([^ ]*\).*/\1/')
+HELM_SECRETS_VERSION=$(grep -m1 'ARG HELM_SECRETS_VERSION=' "$DOCKERFILE" | sed 's/.*=\([^ ]*\).*/\1/')
+
+for var in HELM_VERSION HELMFILE_VERSION KUBECTL_VERSION HELM_DIFF_VERSION SOPS_VERSION HELM_SECRETS_VERSION; do
+    [ -n "${!var}" ] || { echo "Error: could not extract $var from $DOCKERFILE"; exit 1; }
+done
 
 RELEASE_DATE=$(date +%Y-%m-%d)
 
