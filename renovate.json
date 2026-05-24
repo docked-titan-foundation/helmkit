@@ -1,0 +1,86 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:base"],
+  "baseBranches": ["beta"],
+  "labels": ["dependencies"],
+  "reviewers": ["albertoig"],
+  "assignees": ["albertoig"],
+  "prConcurrentLimit": 10,
+  "semanticCommits": "enabled",
+  "packageRules": [
+    {
+      "matchManagers": ["dockerfile"],
+      "semanticCommitType": "fix",
+      "semanticCommitScope": "dependencies",
+      "addLabels": ["docker"]
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "semanticCommitType": "chore",
+      "semanticCommitScope": "dependencies",
+      "addLabels": ["github-actions"]
+    },
+    {
+      "matchManagers": ["npm"],
+      "semanticCommitType": "chore",
+      "semanticCommitScope": "dependencies",
+      "addLabels": ["npm"]
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "semanticCommitType": "feat",
+      "semanticCommitScope": "helmkit",
+      "addLabels": ["docker", "tool-upgrade"]
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "fileMatch": ["^Dockerfile$"],
+      "matchStrings": ["ARG HELM_VERSION=(?<currentValue>[\\d.]+)"],
+      "depNameTemplate": "helm/helm",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "fileMatch": ["^Dockerfile$"],
+      "matchStrings": ["ARG HELMFILE_VERSION=(?<currentValue>[\\d.]+)"],
+      "depNameTemplate": "helmfile/helmfile",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "fileMatch": ["^Dockerfile$"],
+      "matchStrings": ["ARG KUBECTL_VERSION=(?<currentValue>[\\d.]+)"],
+      "depNameTemplate": "kubernetes/kubernetes",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "fileMatch": ["^Dockerfile$"],
+      "matchStrings": ["ARG SOPS_VERSION=(?<currentValue>[\\d.]+)"],
+      "depNameTemplate": "getsops/sops",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "fileMatch": ["^Dockerfile$"],
+      "matchStrings": ["ARG HELM_DIFF_VERSION=(?<currentValue>[\\d.]+)"],
+      "depNameTemplate": "databus23/helm-diff",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "fileMatch": ["^Dockerfile$"],
+      "matchStrings": ["ARG HELM_SECRETS_VERSION=(?<currentValue>[\\d.]+)"],
+      "depNameTemplate": "jkroepke/helm-secrets",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    }
+  ]
+}
