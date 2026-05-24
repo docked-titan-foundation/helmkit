@@ -1,7 +1,9 @@
 # ============================================================
 # Stage 1: Binary Fetcher / Builder
 # ============================================================
-FROM alpine:3.23@sha256:5b10f432ef3da1b8d4c7eb6c487f2f5a8f096bc91145e68878dd4a5019afde11 AS fetcher
+ARG ALPINE_BASE=alpine:3.23@sha256:5b10f432ef3da1b8d4c7eb6c487f2f5a8f096bc91145e68878dd4a5019afde11
+# hadolint ignore=DL3006
+FROM ${ALPINE_BASE} AS fetcher
 
 ARG HELM_VERSION=4.2.0
 ARG HELMFILE_VERSION=1.5.1
@@ -104,7 +106,8 @@ RUN helm plugin install https://github.com/databus23/helm-diff --version ${HELM_
 # ============================================================
 # Stage 3: Final Runtime Image
 # ============================================================
-FROM alpine:3.23@sha256:5b10f432ef3da1b8d4c7eb6c487f2f5a8f096bc91145e68878dd4a5019afde11 AS runtime
+# hadolint ignore=DL3006
+FROM ${ALPINE_BASE} AS runtime
 
 ARG APP_VERSION
 ARG BUILD_DATE
