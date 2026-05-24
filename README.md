@@ -26,13 +26,14 @@ Helmkit provides a lightweight Alpine-based Docker image with Helm, Helmfile, ku
 
 | Version | Helm | Helmfile | Kubectl | Helm Diff | Helm Secrets | SOPS | Date |
 |-----------------|--------|-------|--------|--------|-------|--------|-------|
-| 1.0.0 (latest) | 4.1.4 | 1.4.4 | 1.33.9 | 3.15.5 | 4.7.4 | 3.12.2 | 2026-05-10|
+| 1.1.0 (latest) | 4.2.0 | 1.5.1 | 1.36.1 | 3.15.5 | 4.7.4 | 3.13.1 | 2026-05-24|
+| 1.0.0 | 4.1.4 | 1.4.4 | 1.33.9 | 3.15.5 | 4.7.4 | 3.12.2 | 2026-05-10|
 
 ### Beta Releases
 
 | Version | Helm | Helmfile | Kubectl | Helm Diff | Helm Secrets | SOPS | Date |
 |-----------------|--------|-------|--------|--------|-------|--------|-------|
-| 1.1.0-beta.1 (latest beta) | 4.2.0 | 1.5.1 | 1.36.1 | 3.15.5 | 4.7.4 | 3.13.1 | 2026-05-18|
+| 1.1.0-beta.1 | 4.2.0 | 1.5.1 | 1.36.1 | 3.15.5 | 4.7.4 | 3.13.1 | 2026-05-18|
 
 See [Changelog](./CHANGELOG.md) for more details.
 
