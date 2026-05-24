@@ -104,13 +104,13 @@ See the [action documentation](./action.yml) for detailed usage.
 Run helmfile commands interactively:
 
 ```bash
-docker run -it --rm ghcr.io/docked-titan-foundation/helmkit helmfile --version
+docker run -it --rm ghcr.io/docked-titan-foundation/helmkit "helmfile --version"
 ```
 
 Mount your helmfile configurations:
 
 ```bash
-docker run -it --rm -v $(pwd):/workspace ghcr.io/docked-titan-foundation/helmkit helmfile diff
+docker run -it --rm -v $(pwd):/workspace ghcr.io/docked-titan-foundation/helmkit "helmfile diff"
 ```
 
 ### 🔐 SOPS Integration
@@ -120,15 +120,15 @@ The image includes [SOPS](https://github.com/getsops/sops) for encrypted secrets
 ```bash
 # Encrypt a YAML file
 docker run -it --rm -v $(pwd):/workspace ghcr.io/docked-titan-foundation/helmkit \
-  sops -e -i secrets.yaml
+  "sops -e -i secrets.yaml"
 
 # Decrypt and view secrets
 docker run -it --rm -v $(pwd):/workspace ghcr.io/docked-titan-foundation/helmkit \
-  sops secrets.yaml
+  "sops secrets.yaml"
 
 # Encrypt with age key (recommended)
 docker run -it --rm -v $(pwd):/workspace ghcr.io/docked-titan-foundation/helmkit \
-  sops --age $(cat ~/.age/key.txt) -e -i secrets.yaml
+  "sops --age $(cat ~/.age/key.txt) -e -i secrets.yaml"
 ```
 
 The image also includes `age` (v1.2.1) for age-based encryption. For use with Helm Secrets plugin, mount your SOPS configuration and age keys:
@@ -139,7 +139,7 @@ docker run -it --rm \
   -v ~/.sops.yaml:/home/helmkit/.sops.yaml:ro \
   -v ~/.age:/home/helmkit/.age:ro \
   ghcr.io/docked-titan-foundation/helmkit \
-  helmfile diff
+  "helmfile diff"
 ```
 
 ## 🔨 Building Locally
@@ -187,7 +187,7 @@ docker run \
   -v $(pwd):/workspace:ro \
   -v ~/.kube:/home/helmkit/.kube:ro \
   ghcr.io/docked-titan-foundation/helmkit:latest \
-  helmfile diff
+  "helmfile diff"
 ```
 
 ## ⚙️ Requirements
