@@ -33,3 +33,14 @@ package-lock.json
 # Test artifacts
 coverage/
 test-results/
+tests/
+
+# Dev tooling
+Makefile
+action.yml
+.commitlintrc.json
+.kilo/
+
+# Scripts (only entrypoint is needed by the Dockerfile)
+scripts/
+!scripts/action/
