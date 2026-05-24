@@ -2,8 +2,13 @@ name: CI_CD
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to rebuild (e.g., v1.2.0)'
+        required: false
   push:
     branches: [main, beta]
+    tags: ['v*']
 
 concurrency:
   group: cicd-${{ github.ref }}
@@ -47,8 +52,8 @@ jobs:
       packages: write
       id-token: write
     outputs:
-      new_release_published: ${{ steps.semantic.outputs.new_release_published }}
-      new_release_version: ${{ steps.semantic.outputs.new_release_version }}
+      new_release_published: ${{ steps.final-status.outputs.new_release_published }}
+      new_release_version: ${{ steps.final-status.outputs.new_release_version }}
     steps:
       - name: Generate bot app token
         id: generate_token
@@ -56,29 +61,29 @@ jobs:
         with:
           client-id: ${{ secrets.TITAN_RELEASER_ID }}
           private-key: ${{ secrets.TITAN_RELEASER_PRIVATE_KEY }}
-
+ 
       - name: Checkout
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
-
+ 
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
           node-version: '24'
-
+ 
       - name: Import GPG key
         run: echo -n "$TITAN_RELEASER_BASE64_GPG_KEY" | base64 --decode | gpg --batch --import
         env:
           TITAN_RELEASER_BASE64_GPG_KEY: ${{ secrets.TITAN_RELEASER_BASE64_GPG_KEY }}
-
+ 
       - name: Run program that passes the GPG passphrase to the GPG CLI
         run: |
           rm -rf /tmp/gpg.sh
           echo '#!/bin/bash' >> /tmp/gpg.sh
           echo 'gpg --batch --pinentry-mode=loopback --passphrase $TITAN_RELEASER_GPG_PASSPHRASE $@' >> /tmp/gpg.sh
           chmod +x /tmp/gpg.sh
-
+ 
       - name: Configure GPG for automated release commits
         run: |
           git config commit.gpgsign true
@@ -86,10 +91,10 @@ jobs:
           git config gpg.program /tmp/gpg.sh
         env:
           TITAN_RELEASER_GPG_KEY_ID: ${{ secrets.TITAN_RELEASER_GPG_KEY_ID }}
-
+ 
       - name: Install dependencies
         run: npm install
-
+ 
       - name: Run semantic-release
         id: semantic
         env:
@@ -109,7 +114,95 @@ jobs:
             echo "new_release_published=false" >> $GITHUB_OUTPUT
           fi
 
-   # ─── GATE 3: Build (single build, capture digest) ───────────────────
+      - name: Login to GitHub Container Registry
+        if: steps.semantic.outputs.new_release_published != 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Cosign
+        if: steps.semantic.outputs.new_release_published != 'true'
+        uses: sigstore/cosign-installer@v3
+
+      - name: Check and verify existing release status
+        id: checker
+        if: steps.semantic.outputs.new_release_published != 'true'
+        run: |
+          LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+          if [ -z "$LATEST_TAG" ]; then
+            echo "No existing release tags found."
+            echo "rebuild=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          
+          VERSION=${LATEST_TAG#v}
+          echo "Latest tag found: $LATEST_TAG (version: $VERSION)"
+          
+          REBUILD=false
+          
+          # Verify main image signature
+          if ! cosign verify \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-identity-regexp "https://github.com/${{ github.repository }}" \
+            ghcr.io/${{ github.repository }}:v$VERSION >/dev/null 2>&1; then
+              echo "⚠️ Main image signature check failed or image not found."
+              REBUILD=true
+          fi
+          
+          # Verify actions image signature
+          if [ "$REBUILD" = "false" ] && ! cosign verify \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-identity-regexp "https://github.com/${{ github.repository }}" \
+            ghcr.io/${{ github.repository }}/actions:v$VERSION >/dev/null 2>&1; then
+              echo "⚠️ Actions image signature check failed or image not found."
+              REBUILD=true
+          fi
+          
+          # Verify main image SBOM attestation
+          if [ "$REBUILD" = "false" ] && ! cosign verify-attestation \
+            --type spdxjson \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-identity-regexp "https://github.com/${{ github.repository }}" \
+            ghcr.io/${{ github.repository }}:v$VERSION >/dev/null 2>&1; then
+              echo "⚠️ Main image SBOM attestation check failed or attestation not found."
+              REBUILD=true
+          fi
+          
+          # Verify actions image SBOM attestation
+          if [ "$REBUILD" = "false" ] && ! cosign verify-attestation \
+            --type spdxjson \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-identity-regexp "https://github.com/${{ github.repository }}" \
+            ghcr.io/${{ github.repository }}/actions:v$VERSION >/dev/null 2>&1; then
+              echo "⚠️ Actions image SBOM attestation check failed or attestation not found."
+              REBUILD=true
+          fi
+          
+          if [ "$REBUILD" = "true" ]; then
+            echo "🚨 Rebuild required for version $VERSION due to missing or invalid assets!"
+            echo "rebuild=true" >> $GITHUB_OUTPUT
+            echo "version=$VERSION" >> $GITHUB_OUTPUT
+          else
+            echo "✅ Version $VERSION is fully built, signed, and attested."
+            echo "rebuild=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Determine Final Release Status
+        id: final-status
+        run: |
+          if [ "${{ steps.semantic.outputs.new_release_published }}" = "true" ]; then
+            echo "new_release_published=true" >> $GITHUB_OUTPUT
+            echo "new_release_version=${{ steps.semantic.outputs.new_release_version }}" >> $GITHUB_OUTPUT
+          elif [ "${{ steps.checker.outputs.rebuild }}" = "true" ]; then
+            echo "new_release_published=true" >> $GITHUB_OUTPUT
+            echo "new_release_version=${{ steps.checker.outputs.version }}" >> $GITHUB_OUTPUT
+          else
+            echo "new_release_published=false" >> $GITHUB_OUTPUT
+          fi
+
+    # ─── GATE 3: Build (single build, capture digest) ───────────────────
   build:
     needs: release
     runs-on: ubuntu-latest

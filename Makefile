@@ -1,7 +1,7 @@
 # Makefile
 REGISTRY      := ghcr.io/docked-titan-foundation
 IMAGE_NAME    := helmkit
-VERSION       := v1.1.0-beta.1
+VERSION       := v1.1.0-beta.1.local
 DEBUG         ?= 0
 
 .PHONY: all build test precommit clean verify scan helm help commitlint hadolint
@@ -15,7 +15,7 @@ build: ## Build the Docker image locally
 	@DEBUG=$(DEBUG) IMAGE_NAME=$(IMAGE_NAME) VERSION=$(VERSION) scripts/build.sh
 
 test: build ## Run integration tests against the image separately for helmkit and actions
-	@DEBUG=$(DEBUG) PWD=$(PWD) scripts/test.sh 
+	@DEBUG=$(DEBUG) PWD=$(PWD) VERSION=$(VERSION) scripts/test.sh 
 
 precommit: ## Run pre-commit hooks
 	pre-commit run --all-files

@@ -37,7 +37,8 @@ run_test() {
     fi
 }
 
-# Run integration tests
-run_test "helmkit-test" "/workspace/tests/integration/test-helmkit.sh"
-run_test "helmkit-actions" "bash /workspace/tests/integration/test-helmkit.sh"
-run_test "helmkit-actions" "bash /workspace/tests/integration/test-actions.sh"
+TAG_SUFFIX="${VERSION:+:${VERSION}}"
+
+run_test "helmkit-test${TAG_SUFFIX}" "/workspace/tests/integration/test-helmkit.sh"
+run_test "helmkit-actions${TAG_SUFFIX}" "bash /workspace/tests/integration/test-helmkit.sh"
+run_test "helmkit-actions${TAG_SUFFIX}" "bash /workspace/tests/integration/test-actions.sh"
