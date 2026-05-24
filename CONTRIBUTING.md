@@ -119,10 +119,15 @@ Commits are categorized into two groups for release triggering:
 - SBOM (Software Bill of Materials) is generated and signed for each release
 
 ### Automated Dependency Updates (Renovate)
-This project uses [Renovate](https://docs.renovatebot.com/) for automated dependency management. Renovate opens PRs against the **`beta`** branch when new versions are available for:
-- Sub-tools in the Dockerfile (`HELM_VERSION`, `HELMFILE_VERSION`, `KUBECTL_VERSION`, `SOPS_VERSION`, `HELM_DIFF_VERSION`, `HELM_SECRETS_VERSION`) — committed as `feat(helmkit): ...`, triggering a minor release
-- Alpine base image digest — committed as `fix(dependencies): ...`, triggering a patch release
-- GitHub Actions and npm dependencies — committed as `chore(dependencies): ...`, no release
+This project uses [Renovate](https://docs.renovatebot.com/) for automated dependency management. Renovate opens PRs against the **`beta`** branch when new versions are available. The commit type is chosen per update level:
+
+| Update type | Commit produced | HelmKit release triggered |
+|-------------|-----------------|--------------------------|
+| Sub-tool **patch** (e.g. `3.12.2 → 3.12.3`) | `fix(helmkit): ...` | patch |
+| Sub-tool **minor** (e.g. `1.4.4 → 1.5.0`) | `feat(helmkit): ...` | minor |
+| Sub-tool **major** (e.g. `1.x → 2.0.0`) | `feat(helmkit): ...` + `BREAKING CHANGE:` footer | major |
+| Alpine base image digest | `fix(dependencies): ...` | patch |
+| GitHub Actions / npm | `chore(dependencies): ...` | none |
 
 No manual version bumping is required; merge the Renovate PR after CI passes.
 
