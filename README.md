@@ -125,9 +125,9 @@ docker run -it --rm -v $(pwd):/workspace ghcr.io/docked-titan-foundation/helmkit
 docker run -it --rm -v $(pwd):/workspace ghcr.io/docked-titan-foundation/helmkit \
   "sops secrets.yaml"
 
-# Encrypt with age key (recommended)
+# Encrypt with age key (recommended — pass the recipient public key)
 docker run -it --rm -v $(pwd):/workspace ghcr.io/docked-titan-foundation/helmkit \
-  "sops --age $(cat ~/.age/key.txt) -e -i secrets.yaml"
+  "sops --age $(age-keygen -y ~/.age/key.txt) -e -i secrets.yaml"
 ```
 
 The image also includes `age` (v1.2.1) for age-based encryption. For use with Helm Secrets plugin, mount your SOPS configuration and age keys:
