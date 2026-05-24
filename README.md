@@ -234,7 +234,6 @@ This roadmap tracks the progress of the Helmkit Docker Image.
 - [ ] Image maintenance
 
 ## 📋 Planned
-- [ ] Pre release Versioning
 - [ ] Maintenance Releases
 - [ ] Multi-Architecture Support
 - [ ] More Usage Examples
