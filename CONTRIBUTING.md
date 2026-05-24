@@ -6,7 +6,7 @@ Contributions are welcome! Please read this guide to get started.
 
 - Docker 20.10+
 - [pre-commit](https://pre-commit.com) (install via `pip install pre-commit` or `brew install pre-commit`)
-- [hadolint](https://github.com/hadolint/hadolint) (optional, for local Dockerfile linting)
+- [hadolint](https://github.com/hadolint/hadolint) (required for Dockerfile changes; used by mandatory pre-commit hook)
 
 ## Development Setup
 
