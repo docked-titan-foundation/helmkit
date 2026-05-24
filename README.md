@@ -229,6 +229,7 @@ This roadmap tracks the progress of the Helmkit Docker Image.
 - [x] Funding
 - [x] Attestation of the docker images
 - [x] Version Matrix Automated
+- [x] Migrated from Dependabot to Renovate (supports Dockerfile ARG patterns)
 
 ## 🚧 In Progress
 - [ ] Image maintenance
@@ -236,7 +237,6 @@ This roadmap tracks the progress of the Helmkit Docker Image.
 ## 📋 Planned
 - [ ] Pre release Versioning
 - [ ] Maintenance Releases
-- [ ] Use Renovate Bot instead Dependabot, which supports Dockerfile ARG patterns.
 - [ ] Multi-Architecture Support
 - [ ] More Usage Examples
 - [ ] Kubernetes Version Compatibility Matrix
