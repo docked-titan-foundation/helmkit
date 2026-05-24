@@ -28,9 +28,25 @@
     },
     {
       "matchManagers": ["custom.regex"],
+      "matchUpdateTypes": ["patch"],
+      "semanticCommitType": "fix",
+      "semanticCommitScope": "helmkit",
+      "addLabels": ["docker", "tool-upgrade"]
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "matchUpdateTypes": ["minor"],
       "semanticCommitType": "feat",
       "semanticCommitScope": "helmkit",
       "addLabels": ["docker", "tool-upgrade"]
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "matchUpdateTypes": ["major"],
+      "semanticCommitType": "feat",
+      "semanticCommitScope": "helmkit",
+      "addLabels": ["docker", "tool-upgrade"],
+      "commitBody": "BREAKING CHANGE: major version bump — validate compatibility before merging"
     }
   ],
   "customManagers": [
