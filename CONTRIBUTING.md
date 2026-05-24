@@ -118,6 +118,14 @@ Commits are categorized into two groups for release triggering:
 - Docker images are built, tested, scanned, signed, and pushed to GitHub Container Registry
 - SBOM (Software Bill of Materials) is generated and signed for each release
 
+### Automated Dependency Updates (Renovate)
+This project uses [Renovate](https://docs.renovatebot.com/) for automated dependency management. Renovate opens PRs against the **`beta`** branch when new versions are available for:
+- Sub-tools in the Dockerfile (`HELM_VERSION`, `HELMFILE_VERSION`, `KUBECTL_VERSION`, `SOPS_VERSION`, `HELM_DIFF_VERSION`, `HELM_SECRETS_VERSION`) — committed as `feat(helmkit): ...`, triggering a minor release
+- Alpine base image digest — committed as `fix(dependencies): ...`, triggering a patch release
+- GitHub Actions and npm dependencies — committed as `chore(dependencies): ...`, no release
+
+No manual version bumping is required; merge the Renovate PR after CI passes.
+
 ## Checksum Verification Process
 All binary downloads must have their SHA256 verified.
 Obtain checksums from the official release page, never from third-party sources.
