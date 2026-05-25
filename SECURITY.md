@@ -2,11 +2,13 @@
 
 ## Reporting Security Vulnerabilities
 
-If you discover a security vulnerability in helmkit, please report it responsibly. Do not report security issues via public GitHub issues or pull requests.
+If you discover a security vulnerability in helmkit, please report it responsibly.
+Do not report security issues via public GitHub issues or pull requests.
 
-**Preferred method:** Email security.emporium706@passmail.com
+**Preferred method:** Email <security.emporium706@passmail.com>
 
 Please include as much detail as possible:
+
 - Type of vulnerability (e.g., buffer overflow, injection)
 - Full paths of source file(s) related to the issue
 - Steps to reproduce the issue
@@ -15,7 +17,8 @@ Please include as much detail as possible:
 
 ## Response Timeline
 
-We aim to acknowledge security reports within 48 hours and provide a more detailed response within 7 days.
+We aim to acknowledge security reports within 48 hours and provide a more detailed
+response within 7 days.
 
 ## Supported Versions
 
@@ -41,6 +44,7 @@ Security fixes are released as patch updates and announced in the project releas
 ## Scope
 
 This security policy applies to the helmkit Docker image and its included tools:
+
 - Helm
 - Helmfile
 - kubectl
@@ -48,8 +52,10 @@ This security policy applies to the helmkit Docker image and its included tools:
 - Helm Secrets
 - SOPS
 
-Vulnerabilities in third-party tools bundled in the image should be reported to their respective maintainers.
+Vulnerabilities in third-party tools bundled in the image should be reported to their
+respective maintainers.
 
 ## Acknowledgments
 
-We appreciate the efforts of security researchers who responsibly disclose vulnerabilities in helmkit.
+We appreciate the efforts of security researchers who responsibly disclose vulnerabilities
+in helmkit.

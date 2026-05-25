@@ -6,7 +6,9 @@
 
 ## 📝 Description
 
-Helmkit provides a lightweight Alpine-based Docker image with Helm, Helmfile, kubectl, Helm Diff, Helm Secrets, and SOPS pre-installed. This image can be used in CI/CD pipelines or local development to manage Helm releases declaratively.
+Helmkit provides a lightweight Alpine-based Docker image with Helm, Helmfile, kubectl,
+Helm Diff, Helm Secrets, and SOPS pre-installed. This image can be used in CI/CD
+pipelines or local development to manage Helm releases declaratively.
 
 ## ✨ Features
 
@@ -38,7 +40,8 @@ See [Changelog](./CHANGELOG.md) for more details.
 
 ## 🤝 Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup instructions, development guidelines, and pipeline flow.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup instructions, development guidelines,
+and pipeline flow.
 
 ## 🐳 Docker Image
 
@@ -58,7 +61,8 @@ docker pull ghcr.io/docked-titan-foundation/helmkit:v{VERSION}
 
 ### HelmKit Actions Image
 
-The HelmKit Actions image is a reusable GitHub Action based on the HelmKit image. Build and use it locally:
+The HelmKit Actions image is a reusable GitHub Action based on the HelmKit image.
+Build and use it locally:
 
 ```bash
 # Build the actions image
@@ -130,7 +134,8 @@ docker run -it --rm -v $(pwd):/workspace ghcr.io/docked-titan-foundation/helmkit
   "sops --age $(age-keygen -y ~/.age/key.txt) -e -i secrets.yaml"
 ```
 
-The image also includes `age` for age-based encryption. For use with Helm Secrets plugin, mount your SOPS configuration and age keys:
+The image also includes `age` for age-based encryption. For use with Helm Secrets plugin,
+mount your SOPS configuration and age keys:
 
 ```bash
 docker run -it --rm \
@@ -150,6 +155,7 @@ make build
 ## 🔐 Verification
 
 ### Verify Image Signature (Cosign)
+
 ```bash
 # Install cosign first: https://docs.sigstore.dev/cosign/installation/
 cosign verify \
@@ -159,6 +165,7 @@ cosign verify \
 ```
 
 ### Verify SBOM Attestation
+
 ```bash
 cosign verify-attestation \
   --type spdxjson \
@@ -168,6 +175,7 @@ cosign verify-attestation \
 ```
 
 ### Inspect SBOM
+
 ```bash
 docker sbom ghcr.io/docked-titan-foundation/helmkit:latest
 ```
@@ -175,6 +183,7 @@ docker sbom ghcr.io/docked-titan-foundation/helmkit:latest
 ## 🛡️ Security Hardening
 
 Run with maximum security restrictions:
+
 ```bash
 docker run \
   --rm \
@@ -201,26 +210,26 @@ docker run \
 
 This roadmap tracks the progress of the Helmkit Docker Image.
 
-
 ## ✅ Completed
+
 - [x] Semantic Release versioning configured
-    - [x] Beta versions  
+  - [x] Beta versions
 - [x] Pipelines
   - [x] main CI/CD
   - [x] PR CI/CD
 - [x] Pre commit configurations
-    - [x] Commitlint
-    - [x] Lint Dockerfile
-    - [x] Build Dockerfile
-      - [x] Helmkit
-      - [x] Helmkit Actions
-    - [x] Integration Test
-      - [x] Helmkit
-      - [x] Helmkit Actions
+  - [x] Commitlint
+  - [x] Lint Dockerfile
+  - [x] Build Dockerfile
+    - [x] Helmkit
+    - [x] Helmkit Actions
+  - [x] Integration Test
+    - [x] Helmkit
+    - [x] Helmkit Actions
 - [x] Signed
-    - [x] Docker image
-    - [x] Tags/Releases
-    - [x] helm plugins
+  - [x] Docker image
+  - [x] Tags/Releases
+  - [x] helm plugins
 - [x] Docker image available
 - [x] Actions
   - [x] Helmkit
@@ -231,9 +240,11 @@ This roadmap tracks the progress of the Helmkit Docker Image.
 - [x] Migrated from Dependabot to Renovate (supports Dockerfile ARG patterns)
 
 ## 🚧 In Progress
+
 - [ ] Image maintenance
 
 ## 📋 Planned
+
 - [ ] Maintenance Releases
 - [ ] Multi-Architecture Support
 - [ ] More Usage Examples
@@ -242,15 +253,17 @@ This roadmap tracks the progress of the Helmkit Docker Image.
 - [ ] Layer Optimization and Cache Efficiency
 - [ ] More Integration testing scenarios
 - [ ] Review SBOM strategy and beta branches
-- [ ] Review consign strategyc and beta branches
-- [ ] Migrate unit testing to more stablished tools with coverage
-- [ ] Script to protect changes to increase version by mistake because a user using the wrong message. 
+- [ ] Review cosign strategy and beta branches
+- [ ] Migrate unit testing to more established tools with coverage
+- [ ] Script to protect changes to increase version by mistake because a user using the wrong message.
 
 ## 📜 License
 
 This project is licensed under the GNU General Public License v3.0 - see the [LICENSE](LICENSE) file for details.
 
-
 ## ⚠️ AI Training Notice
 
-**This project does not authorize the use of its code, documentation, or any associated materials for training artificial intelligence (AI) or machine learning (ML) models.** Any use of this repository's content for AI/ML training purposes is strictly prohibited without explicit written permission from the project owner.
+**This project does not authorize the use of its code, documentation, or any associated
+materials for training artificial intelligence (AI) or machine learning (ML) models.**
+Any use of this repository's content for AI/ML training purposes is strictly prohibited
+without explicit written permission from the project owner.
