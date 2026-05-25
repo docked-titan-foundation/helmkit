@@ -1,6 +1,6 @@
 [![CI_CD](https://github.com/docked-titan-foundation/helmkit/actions/workflows/pipeline.yml/badge.svg)](https://github.com/docked-titan-foundation/helmkit/actions/workflows/pipeline.yml)
 ![Release](https://img.shields.io/github/v/release/docked-titan-foundation/helmkit)
-[![Dependabot Updates](https://github.com/docked-titan-foundation/helmkit/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/docked-titan-foundation/helmkit/actions/workflows/dependabot/dependabot-updates)
+[![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen.svg)](https://renovatebot.com)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 ![Stars](https://img.shields.io/github/stars/docked-titan-foundation/helmkit?style=social)
 
