@@ -11,23 +11,27 @@ Contributions are welcome! Please read this guide to get started.
 ## Development Setup
 
 1. Clone the repository:
+
    ```bash
    git clone https://github.com/docked-titan-foundation/helmkit.git
    cd helmkit
    ```
 
 2. Install pre-commit hooks:
+
    ```bash
    pip install pre-commit   # or: brew install pre-commit
    pre-commit install
    ```
 
 3. Build the Docker image locally:
+
    ```bash
    make build
    ```
 
 4. Test the image:
+
    ```bash
    make precommit
    ```
@@ -45,41 +49,58 @@ Contributions are welcome! Please read this guide to get started.
 2. Create a feature branch (`git checkout -b feature/my-feature`)
 3. Make your changes
 4. Run pre-commit checks:
+
    ```bash
    pre-commit run --all-files
    ```
+
 5. Commit your changes (`git commit -m 'Add my feature'`)
 6. Push to your fork (`git push origin feature/my-feature`)
 7. Open a Pull Request targeting the **`beta`** branch
 
 ## Beta Testing
 
-For pre-release beta testing, all pull requests must target the **beta** branch. The beta branch receives pre-release versions before changes are merged into the main branch for stable releases.
+For pre-release beta testing, all pull requests must target the **beta** branch.
+The beta branch receives pre-release versions before changes are merged into the
+main branch for stable releases.
 
 - To test beta releases, pull the latest changes from the beta branch
 - Beta versions are published with pre-release tags (e.g., `1.5.0-beta.1`)
-- All features and fixes intended for the next stable release should first be merged into the beta branch for testing
+- All features and fixes intended for the next stable release should first be merged
+  into the beta branch for testing
 - Once validated, changes will be promoted from beta to main via the release process
 
 ## Semantic Release (SR) Process
 
-This project uses [Semantic Release](https://semantic-release.gitbook.io/) for automated versioning and package publishing. The release process follows conventional commit standards with Angular-style formatting.
+This project uses [Semantic Release](https://semantic-release.gitbook.io/) for automated
+versioning and package publishing. The release process follows conventional commit
+standards with Angular-style formatting.
 
 ### Branch Strategy
-- **`main` branch**: Stable releases only. Direct pushes to main are restricted; all changes flow through the beta branch first.
-- **`beta` branch**: Pre-release testing ground. Features and fixes are merged here for beta testing before promotion to main.
+
+- **`main` branch**: Stable releases only. Direct pushes to main are restricted;
+  all changes flow through the beta branch first.
+- **`beta` branch**: Pre-release testing ground. Features and fixes are merged here
+  for beta testing before promotion to main.
 
 ### Versioning
-Version bumps are tied to Dockerfile sub-tool version changes. A release only produces a new version tag when at least one tool version in the Dockerfile has changed:
 
-- **Patch release** (`1.0.X`): Sub-tool patch version changes (e.g., `HELM_VERSION` from `4.1.4` → `4.1.5`)
-- **Minor release** (`1.X.0`): Sub-tool minor version changes (e.g., `KUBECTL_VERSION` from `1.33.9` → `1.34.0`)
-- **Major release** (`X.0.0`): Sub-tool major version changes or breaking changes (e.g., `HELMFILE_VERSION` from `1.4.4` → `2.0.0`)
+Version bumps are tied to Dockerfile sub-tool version changes. A release only produces
+a new version tag when at least one tool version in the Dockerfile has changed:
+
+- **Patch release** (`1.0.X`): Sub-tool patch version changes
+  (e.g., `HELM_VERSION` from `4.1.4` → `4.1.5`)
+- **Minor release** (`1.X.0`): Sub-tool minor version changes
+  (e.g., `KUBECTL_VERSION` from `1.33.9` → `1.34.0`)
+- **Major release** (`X.0.0`): Sub-tool major version changes or breaking changes
+  (e.g., `HELMFILE_VERSION` from `1.4.4` → `2.0.0`)
 
 Beta releases use pre-release tags (e.g., `1.5.0-beta.0`, `1.5.0-beta.1`).
 
 ### Conventional Commits
-All commits must follow the [Conventional Commits](https://www.conventionalcommits.org/) specification with Angular-style formatting:
+
+All commits must follow the [Conventional Commits](https://www.conventionalcommits.org/)
+specification with Angular-style formatting:
 
 - Format: `<type>(<scope>): <description>`
 - Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`, `ci`, `build`, `revert`
@@ -88,9 +109,11 @@ All commits must follow the [Conventional Commits](https://www.conventionalcommi
 - Example: `feat(pipeline): add beta branch support`
 
 ### Commit Types and Release Rules
+
 Commits are categorized into two groups for release triggering:
 
 **Version-bumping commits** — These trigger a release based on the sub-tool version change:
+
 - Use `feat` for new sub-tool capabilities or minor version bumps
   (e.g., `feat(docker): bump HELM_VERSION 4.1.4 → 4.1.5` results in
   patch release when only patch level changes)
@@ -101,6 +124,7 @@ Commits are categorized into two groups for release triggering:
   or breaking changes
 
 **Non-release commits** — These improve the project without triggering a release. Use for:
+
 - `chore` — maintenance tasks, dependency updates (non-sub-tool), CI/CD config
 - `refactor` — code restructuring without functional changes
 - `docs` — documentation updates
@@ -110,6 +134,7 @@ Commits are categorized into two groups for release triggering:
 - `build` — build system changes
 
 ### Release Triggers
+
 - A new release is triggered automatically on push to `main` or `beta` branches
 - `semantic-release` analyzes commits since the last tag to determine the version bump
 - The version matrix is auto-generated based on Dockerfile sub-tool versions
@@ -119,7 +144,10 @@ Commits are categorized into two groups for release triggering:
 - SBOM (Software Bill of Materials) is generated and signed for each release
 
 ### Automated Dependency Updates (Renovate)
-This project uses [Renovate](https://docs.renovatebot.com/) for automated dependency management. Renovate opens PRs against the **`beta`** branch when new versions are available. The commit type is chosen per update level:
+
+This project uses [Renovate](https://docs.renovatebot.com/) for automated dependency
+management. Renovate opens PRs against the **`beta`** branch when new versions are
+available. The commit type is chosen per update level:
 
 | Update type | Commit produced | HelmKit release triggered |
 |-------------|-----------------|--------------------------|
@@ -132,6 +160,7 @@ This project uses [Renovate](https://docs.renovatebot.com/) for automated depend
 No manual version bumping is required; merge the Renovate PR after CI passes.
 
 ## Checksum Verification Process
+
 All binary downloads must have their SHA256 verified.
 Obtain checksums from the official release page, never from third-party sources.
 
@@ -149,7 +178,7 @@ Obtain checksums from the official release page, never from third-party sources.
 
 The HelmKit project uses a gated pipeline for quality and security:
 
-```
+```text
 lint
  └─▶ release
        └─▶ build (local only)
@@ -175,4 +204,5 @@ lint
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the GNU General Public License v3.0.
+By contributing, you agree that your contributions will be licensed under the
+GNU General Public License v3.0.
