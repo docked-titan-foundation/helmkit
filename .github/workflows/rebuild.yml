@@ -1,0 +1,340 @@
+name: Rebuild
+
+# Rebuilds the latest stable release on a weekly schedule to:
+#   - Re-scan with a fresh CVE database (new CVEs appear without code changes)
+#   - Re-attest with fresh SLSA provenance
+#   - Re-sign with Cosign (keyless certs are short-lived at signing time)
+#
+# Note: Alpine is pinned by SHA256 digest in the Dockerfile, so the rebuild
+# produces the same base image. To pick up Alpine CVE patches, merge a
+# Renovate PR that updates the digest — that will trigger a full release.
+
+on:
+  schedule:
+    - cron: '0 2 * * 0'  # Weekly on Sunday at 02:00 UTC
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to rebuild (e.g., v1.0.0). Defaults to latest stable.'
+        required: false
+
+concurrency:
+  group: rebuild
+  cancel-in-progress: false
+
+jobs:
+  # ─── Resolve version to rebuild ─────────────────────────────────────────
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.resolve.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version
+        id: resolve
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            VERSION="${{ inputs.version }}"
+            VERSION="${VERSION#v}"
+          else
+            VERSION=$(git tag --sort=-v:refname | grep -v -- '-' | head -1 | sed 's/^v//')
+          fi
+          if [ -z "$VERSION" ]; then
+            echo "No stable release tag found."
+            exit 1
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Rebuilding version: ${VERSION}"
+
+  # ─── Build → Test → Scan → SBOM ─────────────────────────────────────────
+  build:
+    needs: resolve
+    runs-on: ubuntu-latest
+    outputs:
+      main_image_digest: ${{ steps.build-main.outputs.digest }}
+      actions_image_digest: ${{ steps.build-actions.outputs.digest }}
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      security-events: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: v${{ needs.resolve.outputs.version }}
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata for main image
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=v${{ needs.resolve.outputs.version }}
+            type=raw,value=latest
+
+      - name: Build and push main image
+        id: build-main
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: runtime
+          push: true
+          no-cache: true
+          build-args: |
+            BUILD_DATE=${{ github.event.repository.updated_at }}
+            VCS_REF=${{ github.sha }}
+            APP_VERSION=${{ needs.resolve.outputs.version }}
+          tags: ${{ steps.meta.outputs.tags }}
+
+      - name: Extract metadata for actions image
+        id: meta-actions
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}/actions
+          tags: |
+            type=raw,value=v${{ needs.resolve.outputs.version }}
+            type=raw,value=latest
+
+      - name: Build and push actions image
+        id: build-actions
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: actions
+          push: true
+          no-cache: true
+          tags: ${{ steps.meta-actions.outputs.tags }}
+
+      # ── Integration Tests ──────────────────────────────────────────────
+      - name: Pull images for testing
+        run: |
+          docker pull ghcr.io/${{ github.repository }}:v${{ needs.resolve.outputs.version }}
+          docker pull ghcr.io/${{ github.repository }}/actions:v${{ needs.resolve.outputs.version }}
+
+      - name: Run helmkit integration tests
+        run: |
+          docker run --rm \
+            -v ${{ github.workspace }}/tests:/workspace/tests:ro \
+            ghcr.io/${{ github.repository }}:v${{ needs.resolve.outputs.version }} \
+            /bin/bash /workspace/tests/integration/test-helmkit.sh
+
+      - name: Run actions integration tests
+        run: |
+          docker run --rm \
+            -v ${{ github.workspace }}/tests:/workspace/tests:ro \
+            ghcr.io/${{ github.repository }}/actions:v${{ needs.resolve.outputs.version }} \
+            /bin/bash /workspace/tests/integration/test-actions.sh
+
+      # ── Trivy Scan ─────────────────────────────────────────────────────
+      - name: Scan main image
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ghcr.io/${{ github.repository }}:v${{ needs.resolve.outputs.version }}
+          format: sarif
+          output: trivy-results.sarif
+          severity: CRITICAL,HIGH
+          exit-code: '0'
+
+      - name: Fail on critical vulnerabilities in main image
+        run: |
+          COUNT=$(grep -o '"level":"error"' trivy-results.sarif 2>/dev/null | wc -l || echo 0)
+          if [ "$COUNT" -gt 0 ]; then
+            echo "::error::Found $COUNT critical vulnerabilities in main image"
+            exit 1
+          fi
+
+      - name: Upload main Trivy results
+        uses: github/codeql-action/upload-sarif@v4
+        if: success() && hashFiles('trivy-results.sarif')
+        with:
+          sarif_file: trivy-results.sarif
+          category: trivy-rebuild-main
+
+      - name: Scan actions image
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ghcr.io/${{ github.repository }}/actions:v${{ needs.resolve.outputs.version }}
+          format: sarif
+          output: trivy-actions-results.sarif
+          severity: CRITICAL,HIGH
+          exit-code: '0'
+
+      - name: Fail on critical vulnerabilities in actions image
+        run: |
+          COUNT=$(grep -o '"level":"error"' trivy-actions-results.sarif 2>/dev/null | wc -l || echo 0)
+          if [ "$COUNT" -gt 0 ]; then
+            echo "::error::Found $COUNT critical vulnerabilities in actions image"
+            exit 1
+          fi
+
+      - name: Upload actions Trivy results
+        uses: github/codeql-action/upload-sarif@v4
+        if: success() && hashFiles('trivy-actions-results.sarif')
+        with:
+          sarif_file: trivy-actions-results.sarif
+          category: trivy-rebuild-actions
+
+      # ── SBOM ───────────────────────────────────────────────────────────
+      - name: Generate main SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          image: ghcr.io/${{ github.repository }}:v${{ needs.resolve.outputs.version }}
+          format: spdx-json
+          output-file: sbom.spdx.json
+
+      - name: Upload main SBOM
+        uses: actions/upload-artifact@v7
+        with:
+          name: sbom-rebuild-${{ needs.resolve.outputs.version }}
+          path: sbom.spdx.json
+
+      - name: Generate actions SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          image: ghcr.io/${{ github.repository }}/actions:v${{ needs.resolve.outputs.version }}
+          format: spdx-json
+          output-file: sbom-actions.spdx.json
+
+      - name: Upload actions SBOM
+        uses: actions/upload-artifact@v7
+        with:
+          name: sbom-rebuild-actions-${{ needs.resolve.outputs.version }}
+          path: sbom-actions.spdx.json
+
+  # ─── SLSA Provenance Attestation ────────────────────────────────────────
+  attest:
+    needs: [resolve, build]
+    runs-on: ubuntu-latest
+    if: needs.build.result == 'success'
+    permissions:
+      contents: write
+      attestations: write
+      id-token: write
+      artifact-metadata: write
+      packages: write
+    steps:
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Attest main image
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-name: ghcr.io/${{ github.repository }}
+          subject-digest: ${{ needs.build.outputs.main_image_digest }}
+          push-to-registry: true
+          create-storage-record: true
+
+      - name: Attest actions image
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-name: ghcr.io/${{ github.repository }}/actions
+          subject-digest: ${{ needs.build.outputs.actions_image_digest }}
+          push-to-registry: true
+          create-storage-record: true
+
+  # ─── Cosign Sign + SBOM Attestation ─────────────────────────────────────
+  sign:
+    needs: [resolve, build, attest]
+    runs-on: ubuntu-latest
+    if: needs.build.result == 'success' && needs.attest.result == 'success'
+    permissions:
+      id-token: write
+      packages: write
+    steps:
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Sign main image
+        run: |
+          cosign sign --yes \
+            ghcr.io/${{ github.repository }}@${{ needs.build.outputs.main_image_digest }}
+
+      - name: Download main SBOM
+        uses: actions/download-artifact@v8
+        with:
+          name: sbom-rebuild-${{ needs.resolve.outputs.version }}
+
+      - name: Attest and sign main SBOM
+        run: |
+          cosign attest --yes \
+            --predicate sbom.spdx.json \
+            --type spdxjson \
+            ghcr.io/${{ github.repository }}@${{ needs.build.outputs.main_image_digest }}
+
+      - name: Sign actions image
+        run: |
+          cosign sign --yes \
+            ghcr.io/${{ github.repository }}/actions@${{ needs.build.outputs.actions_image_digest }}
+
+      - name: Download actions SBOM
+        uses: actions/download-artifact@v8
+        with:
+          name: sbom-rebuild-actions-${{ needs.resolve.outputs.version }}
+
+      - name: Attest and sign actions SBOM
+        run: |
+          cosign attest --yes \
+            --predicate sbom-actions.spdx.json \
+            --type spdxjson \
+            ghcr.io/${{ github.repository }}/actions@${{ needs.build.outputs.actions_image_digest }}
+
+  # ─── Open issue on failure (nobody watches 2am schedules) ───────────────
+  notify-failure:
+    needs: [resolve, build, attest, sign]
+    runs-on: ubuntu-latest
+    if: failure()
+    permissions:
+      issues: write
+    steps:
+      - name: Open issue on rebuild failure
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const version = '${{ needs.resolve.outputs.version }}';
+            const runUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `🚨 Scheduled rebuild failed for v${version}`,
+              body: [
+                '## Scheduled Rebuild Failure',
+                '',
+                `The weekly rebuild for **v${version}** failed. This may indicate new CVEs`,
+                'in the base image or a broken dependency.',
+                '',
+                `**Workflow run:** ${runUrl}`,
+                '',
+                '**Next steps:**',
+                '- Review Trivy scan results in the Security tab',
+                '- If CVEs are present, merge a Renovate PR that updates the Alpine digest',
+                '- Re-trigger this workflow manually once resolved (`workflow_dispatch`)',
+              ].join('\n'),
+              labels: ['security', 'rebuild'],
+            });
