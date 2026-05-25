@@ -6,8 +6,14 @@
   "reviewers": ["albertoig"],
   "assignees": ["albertoig"],
   "prConcurrentLimit": 10,
+  "minimumReleaseAge": "3 days",
+  "schedule": ["after 9am and before 5pm on weekdays"],
   "semanticCommits": "enabled",
   "packageRules": [
+    {
+      "matchManagers": ["custom.regex"],
+      "ignorePrerelease": true
+    },
     {
       "matchManagers": ["dockerfile"],
       "semanticCommitType": "fix",
