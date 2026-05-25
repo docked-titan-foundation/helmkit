@@ -12,15 +12,22 @@ VERSION="${VERSION:-local/0.0.0}"
 build_image() {
     local target="$1"
     local image_tag="$2"
-    local build_args="--target $target \
-        --build-arg BUILD_DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ") \
-        --build-arg VCS_REF=$(git rev-parse --short HEAD) \
-        --build-arg APP_VERSION=$VERSION \
-        -t $image_tag ."
+    local build_date
+    local vcs_ref
+    build_date=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+    vcs_ref=$(git rev-parse --short HEAD)
+    local -a build_args=(
+        --target "$target"
+        --build-arg "BUILD_DATE=${build_date}"
+        --build-arg "VCS_REF=${vcs_ref}"
+        --build-arg "APP_VERSION=${VERSION}"
+        -t "$image_tag"
+        .
+    )
 
     if [ "$DEBUG" = "1" ]; then
         echo "📦 Building $image_tag..."
-        if docker build $build_args; then
+        if docker build "${build_args[@]}"; then
             echo "✅ PASS"
         else
             echo "❌ FAIL"
@@ -28,7 +35,7 @@ build_image() {
         fi
     else
         echo -n "📦 Building $image_tag... "
-        if docker build $build_args > /dev/null 2>&1; then
+        if docker build "${build_args[@]}" > /dev/null 2>&1; then
             echo "✅ PASS"
         else
             echo "❌ FAIL"

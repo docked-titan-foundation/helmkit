@@ -39,24 +39,28 @@ RELEASE_DATE=$(date +%Y-%m-%d)
 if [[ "$RELEASE_VERSION" == *"beta"* ]]; then
     sed -i 's/ (latest beta)//' "$README" || true
     NEW_ROW="| $RELEASE_VERSION (latest beta) | $HELM_VERSION | $HELMFILE_VERSION | $KUBECTL_VERSION | $HELM_DIFF_VERSION | $HELM_SECRETS_VERSION | $SOPS_VERSION | $RELEASE_DATE|"
-    awk -v row="$NEW_ROW" '
+    if awk -v row="$NEW_ROW" '
         /^### Beta Releases/ { found=1 }
         found && /^\|[-]+.*\|[-]+\|$/ {
             print; print row; found=0; next
         }
         { print }
-    ' "$README" > "$README.tmp" && mv "$README.tmp" "$README" || true
+    ' "$README" > "$README.tmp"; then
+        mv "$README.tmp" "$README"
+    fi
 else
     sed -i 's/ (latest)//' "$README" || true
     sed -i 's/ (latest beta)//' "$README" || true
     NEW_ROW="| $RELEASE_VERSION (latest) | $HELM_VERSION | $HELMFILE_VERSION | $KUBECTL_VERSION | $HELM_DIFF_VERSION | $HELM_SECRETS_VERSION | $SOPS_VERSION | $RELEASE_DATE|"
-    awk -v row="$NEW_ROW" '
+    if awk -v row="$NEW_ROW" '
         /^### Stable Releases/ { found=1 }
         found && /^\|[-]+.*\|[-]+\|$/ {
             print; print row; found=0; next
         }
         { print }
-    ' "$README" > "$README.tmp" && mv "$README.tmp" "$README" || true
+    ' "$README" > "$README.tmp"; then
+        mv "$README.tmp" "$README"
+    fi
 fi
 
 echo "Updated version matrix in README.md with version $RELEASE_VERSION"
